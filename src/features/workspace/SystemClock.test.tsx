@@ -12,12 +12,22 @@ describe('SystemClock', () => {
     vi.useRealTimers();
   });
 
-  it('shows the current system time', () => {
+  it('shows the current system time with an expanded date when the sidebar is closed', () => {
     render(<SystemClock />);
     expect(screen.getByText('21:42:12')).toBeInTheDocument();
     expect(screen.getByText('Wednesday')).toBeInTheDocument();
     expect(screen.getByText('18 November 2026')).toBeInTheDocument();
-    expect(screen.getByLabelText(/system time: Wednesday, 18 November 2026 21:42:12/i)).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/system time: Wednesday, 18 November 2026 21:42:12/i)
+    ).toBeInTheDocument();
+  });
+
+  it('shows a numeric date when the sidebar is open', () => {
+    render(<SystemClock compact />);
+    expect(screen.getByText('18-11-2026')).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/system time: Wednesday, 18-11-2026 21:42:12/i)
+    ).toBeInTheDocument();
   });
 
   it('updates when the clock moves forward', () => {

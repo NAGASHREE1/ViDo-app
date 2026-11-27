@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Clock3 } from 'lucide-react';
-import { formatDateKey, toDateKey } from '../../data/taskDates';
+import { formatDateExpanded, formatDateShort } from '../../data/taskDates';
 
 export const SystemClock: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const [now, setNow] = useState(() => new Date());
@@ -16,12 +16,7 @@ export const SystemClock: React.FC<{ compact?: boolean }> = ({ compact = false }
     second: '2-digit',
   });
   const weekday = now.toLocaleDateString('en-GB', { weekday: 'long' });
-  const longDate = now.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-  const date = compact ? formatDateKey(toDateKey(now)) : longDate;
+  const date = compact ? formatDateShort(now) : formatDateExpanded(now);
 
   return (
     <span
