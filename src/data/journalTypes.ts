@@ -1,3 +1,5 @@
+import type { SlipReason } from './taskTypes';
+
 export type MoodWord = 'calm' | 'steady' | 'stretched' | 'heavy' | 'drained' | 'mixed';
 
 export const MOOD_WORDS: { value: MoodWord; label: string }[] = [
@@ -61,5 +63,6 @@ export interface EveningCheckIn {
   analysis?: JournalAnalysis;
   journey?: string;
   journeyAnalysis?: JournalAnalysis;
+  slipReasons?: { taskId: string; taskTitle: string; reason: SlipReason }[];
   answeredAt: string;
 }

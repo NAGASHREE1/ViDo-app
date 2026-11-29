@@ -3,11 +3,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   WEEKDAY_INITIALS,
   addMonths,
-  formatDayKey,
   monthMatrix,
   monthOf,
 } from '../../../data/journalCalendar';
-import { toDateKey } from '../../../data/taskDates';
+import { formatDateKey, toDateKey } from '../../../data/taskDates';
 
 export interface JournalCalendarProps {
   selectedDateKey: string;
@@ -66,7 +65,7 @@ export const JournalCalendar: React.FC<JournalCalendarProps> = ({
               key={cell.dateKey}
               type="button"
               aria-pressed={selected}
-              aria-label={`${formatDayKey(cell.dateKey)}${
+              aria-label={`${formatDateKey(cell.dateKey)}${
                 count > 0 ? `, ${count} ${count === 1 ? 'entry' : 'entries'}` : ''
               }`}
               onClick={() => onSelect(cell.dateKey)}

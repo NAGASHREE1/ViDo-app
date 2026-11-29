@@ -97,7 +97,9 @@ describe('Workspace views and modals', () => {
       );
 
       expect(screen.getByRole('heading', { name: /today tasks/i })).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: /personal/i }));
+      fireEvent.change(screen.getByLabelText(/filter by category/i), {
+        target: { value: 'kind:personal' },
+      });
       expect(screen.getByText(/submit vehicle registration renewal/i)).toBeInTheDocument();
     });
   });

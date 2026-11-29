@@ -1,7 +1,36 @@
 export type TaskPriority = 'high' | 'medium' | 'low';
 export type TaskCategory = 'personal' | 'home' | 'work';
 export type TaskState = 'active' | 'completed';
-export type TaskRecurrence = 'daily' | 'weekdays' | 'weekly' | 'monthly' | 'yearly';
+export type TaskRecurrence =
+  | 'daily'
+  | 'weekdays'
+  | 'weekly'
+  | 'biweekly'
+  | 'monthly'
+  | 'yearly';
+
+export type SlipReason =
+  | 'scope-expansion'
+  | 'client-feedback'
+  | 'technical-roadblock'
+  | 'dependency-block'
+  | 'resource-reallocation'
+  | 'other';
+
+export interface TaskSource {
+  taskId: string;
+  priority?: string;
+  category?: string;
+  allocatedLeadDays?: number;
+  isShifted?: number;
+  shiftCount?: number;
+  shiftDays?: number;
+  shiftReason?: string;
+  completionDifferenceDays?: number;
+  actualDurationDays?: number;
+  isDelayed?: number;
+  delayStatus?: string;
+}
 
 export interface TaskCheckpoint {
   id: string;
@@ -33,6 +62,9 @@ export interface Task {
   progress: number;
   plannedMinutes?: number;
   spentMinutes?: number;
+  slipReason?: SlipReason;
+  categoryLabel?: string;
+  source?: TaskSource;
   createdAt: string;
   updatedAt: string;
   completedAt?: string;
@@ -56,6 +88,7 @@ export interface NewTaskInput {
   reminderAt?: string;
   priority?: TaskPriority;
   category?: TaskCategory;
+  categoryLabel?: string;
   plannedMinutes?: number;
 }
 

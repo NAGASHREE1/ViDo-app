@@ -138,12 +138,7 @@ export function getFilteredTasks(
     .filter((task) => Boolean(task.parkedAt) || effectiveDeadlineDate(task) < todayKey)
     .sort(byDateAsc);
   const upcoming = active
-    .filter(
-      (task) =>
-        !task.parkedAt &&
-        (task.dueDate > todayKey ||
-          Boolean(task.deadlineDate && task.deadlineDate > todayKey))
-    )
+    .filter((task) => !task.parkedAt && task.dueDate > todayKey)
     .sort(byDateAsc);
 
   const recentlyCompleted = completed.filter((task) => {
@@ -212,6 +207,31 @@ export function pickTodayRecommendations(
       return dueAt(a).getTime() - dueAt(b).getTime();
     })
     .slice(0, limit);
+}
+
+export type FocusBasis = 'time' | 'priority';
+
+/**
+ * Picks the one task that leads the day, either by the next thing due
+ * ("time") or by what matters most ("priority").
+ */
+export function pickTodayFocus(
+  tasks: Task[],
+  reference: Date = new Date(),
+  basis: FocusBasis = 'time'
+): Task | null {
+  void reference;
+  const active = tasks.filter(
+    (task) => task.state === 'active' && !isArchived(task) && !task.parkedAt
+  );
+  if (active.length === 0) return null;
+
+  return active.slice().sort((a, b) => {
+    if (basis === 'priority') {
+      return priorityRank(b) - priorityRank(a) || dueAt(a).getTime() - dueAt(b).getTime();
+    }
+    return dueAt(a).getTime() - dueAt(b).getTime() || priorityRank(b) - priorityRank(a);
+  })[0];
 }
 
 export function pickFocusTask(tasks: Task[], reference: Date = new Date()): Task | null {

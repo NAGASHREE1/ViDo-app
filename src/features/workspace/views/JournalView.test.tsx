@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { JournalView } from './JournalView';
 import { addJournalEntry, loadJournalEntries, saveEveningCheckIn } from '../../../lib/journalStore';
-import { toDateKey } from '../../../data/taskDates';
-import { formatDayKey } from '../../../data/journalCalendar';
+import { formatDateKey, toDateKey } from '../../../data/taskDates';
 import type { EveningCheckIn } from '../../../data/journalTypes';
 
 function checkIn(overrides: Partial<EveningCheckIn> = {}): EveningCheckIn {
@@ -64,12 +63,12 @@ describe('JournalView', () => {
     });
 
     fireEvent.click(
-      screen.getByRole('button', { name: new RegExp(`^${formatDayKey(yesterdayKey())}`) })
+      screen.getByRole('button', { name: new RegExp(`^${formatDateKey(yesterdayKey())}`) })
     );
 
     expect(loadJournalEntries(toDateKey(new Date()))).toHaveLength(1);
     await waitFor(() =>
-      expect(screen.getByText(formatDayKey(yesterdayKey()))).toBeInTheDocument()
+      expect(screen.getByText(formatDateKey(yesterdayKey()))).toBeInTheDocument()
     );
   });
 
@@ -103,7 +102,7 @@ describe('JournalView', () => {
 
     render(<JournalView />);
     expect(
-      await screen.findByRole('button', { name: `${formatDayKey(today)}, 2 entries` })
+      await screen.findByRole('button', { name: `${formatDateKey(today)}, 2 entries` })
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /delete this day/i }));
@@ -116,7 +115,7 @@ describe('JournalView', () => {
 
     render(<JournalView />);
     expect(
-      await screen.findByRole('button', { name: `${formatDayKey(today)}, 1 entry` })
+      await screen.findByRole('button', { name: `${formatDateKey(today)}, 1 entry` })
     ).toBeInTheDocument();
   });
 

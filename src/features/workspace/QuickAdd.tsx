@@ -58,7 +58,7 @@ export const QuickAdd: React.FC<QuickAddProps> = ({ onAdd, defaultDate, minDate,
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[var(--surface)] border border-[var(--line)] rounded-xl p-2.5 shadow-xs"
+      className="bg-transparent border border-[var(--line)] rounded-xl p-2.5"
       aria-label="Quick add task"
     >
       <div className="flex items-center gap-2">

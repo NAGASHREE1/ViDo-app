@@ -130,6 +130,13 @@ export function formatDateTime(iso: string): string {
   });
 }
 
+/** Format a stored `YYYY-MM-DD` key for display as `DD-MM-YYYY`. */
+export function formatDateKey(dateKey: string): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const date = parseDateKey(dateKey);
+  return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()}`;
+}
+
 export function relativeDayLabel(dateKey: string, now = new Date()): string {
   const today = toDateKey(now);
   const tomorrow = toDateKey(addDays(now, 1));
@@ -159,7 +166,7 @@ export function nextRecurrenceDate(dateKey: string, recurrence: TaskRecurrence):
     return toDateKey(new Date(year, month, Math.min(current.getDate(), daysInTargetMonth)));
   }
 
-  let next = addDays(current, recurrence === 'weekly' ? 7 : 1);
+  let next = addDays(current, recurrence === 'biweekly' ? 14 : recurrence === 'weekly' ? 7 : 1);
   if (recurrence === 'weekdays') {
     while (next.getDay() === 0 || next.getDay() === 6) {
       next = addDays(next, 1);

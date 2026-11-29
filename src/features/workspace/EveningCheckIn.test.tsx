@@ -167,6 +167,33 @@ describe('EveningCheckIn', () => {
     expect(saved?.note).toBeUndefined();
   });
 
+  it('asks why a slipped task moved, only for tasks past their planned day', () => {
+    render(
+      <EveningCheckIn
+        dateKey="2026-11-20"
+        tasks={[
+          makeTask({ id: 'task-3', title: 'Late report', dueDate: '2026-11-18' }),
+          makeTask({ id: 'task-4', title: 'On track', dueDate: '2026-11-20' }),
+        ]}
+        onClose={vi.fn()}
+        onLater={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'steady' }));
+    const slipped = screen.getByRole('region', { name: /what slipped/i });
+    expect(within(slipped).getByText('Late report')).toBeInTheDocument();
+    expect(within(slipped).queryByText('On track')).not.toBeInTheDocument();
+
+    fireEvent.click(within(slipped).getByRole('button', { name: /waiting on something/i }));
+    fireEvent.click(screen.getByRole('button', { name: /save the evening/i }));
+
+    expect(loadEveningCheckIn('2026-11-20')?.slipReasons).toEqual([
+      { taskId: 'task-3', taskTitle: 'Late report', reason: 'dependency-block' },
+    ]);
+  });
+
   it('can be deferred', () => {
     const { onLater } = renderSheet();
     fireEvent.click(screen.getByRole('button', { name: 'Later' }));

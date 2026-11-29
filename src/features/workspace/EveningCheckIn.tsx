@@ -5,6 +5,16 @@ import { MOOD_WORDS } from '../../data/journalTypes';
 import { followUpQuestions, TIME_CHIPS } from '../../data/nightlyReview';
 import { analyseNote } from '../../../intelligent-layer/evening-review';
 import { timeVerdict } from '../../data/timeVerdict';
+import type { SlipReason } from '../../data/taskTypes';
+
+const SLIP_REASONS: { value: SlipReason; label: string }[] = [
+  { value: 'dependency-block', label: 'Waiting on something' },
+  { value: 'scope-expansion', label: 'It grew' },
+  { value: 'technical-roadblock', label: 'Something technical' },
+  { value: 'client-feedback', label: 'Waiting on feedback' },
+  { value: 'resource-reallocation', label: 'Time moved elsewhere' },
+  { value: 'other', label: 'Something else' },
+];
 import { saveEveningCheckIn } from '../../lib/journalStore';
 import { saveIntention } from '../../lib/welcomeStore';
 import { addDays, parseDateKey, toDateKey } from '../../data/taskDates';
@@ -61,6 +71,7 @@ export const EveningCheckIn: React.FC<EveningCheckInProps> = ({
   const [extraIds, setExtraIds] = useState<string[]>([]);
   const [note, setNote] = useState('');
   const [journey, setJourney] = useState('');
+  const [slips, setSlips] = useState<Record<string, SlipReason>>({});
   const [intention, setIntention] = useState('');
 
   useEffect(() => {
@@ -86,6 +97,10 @@ export const EveningCheckIn: React.FC<EveningCheckInProps> = ({
     [dayTasks, extraIds, movedIds, heavyIds, lightIds]
   );
   const remainingTasks = dayTasks.filter((task) => !timeRows.includes(task));
+  const slippedTasks = tasks
+    .filter((task) => task.state === 'active' && !task.archivedAt && task.dueDate < dateKey)
+    .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
+    .slice(0, 6);
 
   const save = () => {
     if (!mood) return;
@@ -119,6 +134,9 @@ export const EveningCheckIn: React.FC<EveningCheckInProps> = ({
       analysis: note.trim() ? analyseNote(note) : undefined,
       journey: journey.trim() || undefined,
       journeyAnalysis: journey.trim() ? analyseNote(journey) : undefined,
+      slipReasons: slippedTasks
+        .filter((task) => slips[task.id])
+        .map((task) => ({ taskId: task.id, taskTitle: task.title, reason: slips[task.id] })),
       answeredAt: new Date().toISOString(),
     };
     saveEveningCheckIn(checkIn);
@@ -277,6 +295,48 @@ export const EveningCheckIn: React.FC<EveningCheckInProps> = ({
             ))}
           </div>
         </section>
+
+        {slippedTasks.length > 0 && (
+          <section aria-label="What slipped" className="mt-5">
+            <h3 className="text-[10px] uppercase font-bold tracking-wider text-[var(--muted)] mb-1">
+              What slipped?
+            </h3>
+            <p className="text-[11px] text-[var(--faint)] mb-1.5">
+              Only for tasks that passed their planned day. Why did it move?
+            </p>
+            <div className="space-y-2">
+              {slippedTasks.map((task) => (
+                <div key={task.id} className="rounded-lg border border-[var(--line)] bg-[var(--canvas)] p-2.5">
+                  <p className="text-xs font-semibold text-[var(--ink)] truncate">{task.title}</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {SLIP_REASONS.map((reason) => (
+                      <button
+                        key={reason.value}
+                        type="button"
+                        aria-pressed={slips[task.id] === reason.value}
+                        onClick={() =>
+                          setSlips((previous) => {
+                            const next = { ...previous };
+                            if (next[task.id] === reason.value) delete next[task.id];
+                            else next[task.id] = reason.value;
+                            return next;
+                          })
+                        }
+                        className={`px-2 py-0.5 rounded-md border text-[10px] ${
+                          slips[task.id] === reason.value
+                            ? 'bg-[var(--amber-soft)] text-[var(--amber)] border-[var(--amber)]/30'
+                            : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--line)]'
+                        }`}
+                      >
+                        {reason.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="mt-5">
           <label className="block">

@@ -502,9 +502,9 @@ export const WorkspaceLayout: React.FC = () => {
             setSidebarOpen(false);
           }}
         >
-          <div className="relative px-4 sm:px-6 lg:px-8 pt-5 pb-2">
+          <div className="relative px-4 pt-5 pb-2 sm:px-6 lg:px-8 xl:pr-36">
             {QUICK_ADD_ROUTES.includes(location.pathname) && (
-              <div className="mx-auto w-full max-w-xl">
+              <div className="mx-auto w-full max-w-lg">
                 <QuickAdd
                   onAdd={handleQuickAdd}
                   defaultDate={
@@ -518,8 +518,10 @@ export const WorkspaceLayout: React.FC = () => {
                 />
               </div>
             )}
-            <div className="absolute right-4 top-5 hidden xl:block lg:right-8">
-              <SystemClock />
+            <div
+              className={`absolute hidden xl:block ${sidebarOpen ? 'right-3 top-1' : 'right-4 top-5 lg:right-8'}`}
+            >
+              <SystemClock compact={sidebarOpen} />
             </div>
           </div>
 

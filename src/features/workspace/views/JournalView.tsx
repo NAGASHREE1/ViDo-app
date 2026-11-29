@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { relativeDayLabel, toDateKey } from '../../../data/taskDates';
-import { formatDayKey } from '../../../data/journalCalendar';
+import { formatDateKey, relativeDayLabel, toDateKey } from '../../../data/taskDates';
 import { moodLabel } from '../../../data/journalTypes';
 import type { EveningCheckIn, JournalEntry } from '../../../data/journalTypes';
 import { JournalCalendar } from './JournalCalendar';
@@ -205,7 +204,7 @@ export const JournalView: React.FC = () => {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex flex-wrap items-baseline gap-2">
               <span className="text-sm font-semibold text-[var(--ink)] font-mono">
-                {formatDayKey(selectedDateKey)}
+                {formatDateKey(selectedDateKey)}
               </span>
               <span className="text-[11px] text-[var(--muted)]">
                 {relativeDayLabel(selectedDateKey)}
@@ -321,7 +320,7 @@ export const JournalView: React.FC = () => {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[11px] font-mono text-[var(--muted)]">
-                    {formatDayKey(checkIn.dateKey)}
+                    {formatDateKey(checkIn.dateKey)}
                   </span>
                   <span className="text-[11px] font-semibold capitalize text-[var(--ink)]">
                     {moodLabel(checkIn.mood)}
@@ -357,6 +356,14 @@ export const JournalView: React.FC = () => {
                 {(checkIn.lightTaskTitles?.length ?? 0) > 0 && (
                   <p className="text-[11px] text-[var(--muted)] mt-1">
                     Felt easy: {checkIn.lightTaskTitles?.join(', ')}
+                  </p>
+                )}
+                {(checkIn.slipReasons?.length ?? 0) > 0 && (
+                  <p className="text-[11px] text-[var(--muted)] mt-1">
+                    Slipped:{' '}
+                    {checkIn.slipReasons
+                      ?.map((slip) => `${slip.taskTitle} — ${slip.reason.replace(/-/g, ' ')}`)
+                      .join(' · ')}
                   </p>
                 )}
                 {checkIn.journey && (

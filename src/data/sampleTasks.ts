@@ -373,6 +373,7 @@ export function createTaskFromInput(input: NewTaskInput, now: Date = new Date())
     reminderSentAt: undefined,
     priority: input.priority ?? 'medium',
     category: input.category ?? 'personal',
+    categoryLabel: input.categoryLabel,
     state: 'active',
     progress: 0,
     plannedMinutes: input.plannedMinutes,
