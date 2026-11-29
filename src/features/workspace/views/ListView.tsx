@@ -4,6 +4,7 @@ import { Button } from '../../../components/ui';
 import { Inbox } from 'lucide-react';
 import { groupTasksBy } from '../../../data/taskGroups';
 import { CategorySelect, matchesCategory } from './CategorySelect';
+import { TimeOfDaySelect, matchesTimeOfDay, type TimeSelection } from './TimeOfDaySelect';
 import { TaskItems } from './TaskList';
 
 export interface ListViewProps {
@@ -37,11 +38,15 @@ export const ListView: React.FC<ListViewProps> = ({
   pageSize = 14,
 }) => {
   const [selection, setSelection] = useState<string>('all');
+  const [timeFilter, setTimeFilter] = useState<TimeSelection>('all');
   const [visible, setVisible] = useState<number>(pageSize);
 
   const filteredTasks = useMemo(
-    () => tasks.filter((task) => matchesCategory(task, selection)),
-    [tasks, selection]
+    () =>
+      tasks.filter(
+        (task) => matchesCategory(task, selection) && matchesTimeOfDay(task, timeFilter)
+      ),
+    [tasks, selection, timeFilter]
   );
   const shownTasks = filteredTasks.slice(0, visible);
   const groups = useMemo(
@@ -51,7 +56,7 @@ export const ListView: React.FC<ListViewProps> = ({
 
   useEffect(() => {
     setVisible(pageSize);
-  }, [tasks, selection, pageSize]);
+  }, [tasks, selection, timeFilter, pageSize]);
 
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-6 p-6 sm:p-8">
@@ -60,7 +65,10 @@ export const ListView: React.FC<ListViewProps> = ({
           <h2 className="text-xl font-bold tracking-tight text-[var(--ink)]">{title}</h2>
           <p className="mt-0.5 text-xs text-[var(--muted)]">{description}</p>
         </div>
-        <CategorySelect tasks={tasks} value={selection} onChange={setSelection} />
+        <div className="flex flex-wrap items-center gap-2">
+          <TimeOfDaySelect tasks={tasks} value={timeFilter} onChange={setTimeFilter} />
+          <CategorySelect tasks={tasks} value={selection} onChange={setSelection} />
+        </div>
       </div>
 
       {filteredTasks.length > 0 ? (

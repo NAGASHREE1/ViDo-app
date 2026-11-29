@@ -6,6 +6,7 @@ import { TaskRow } from '../TaskRow';
 import { Button } from '../../../components/ui';
 import { Inbox, Maximize2 } from 'lucide-react';
 import { CategorySelect, matchesCategory } from './CategorySelect';
+import { TimeOfDaySelect, matchesTimeOfDay, type TimeSelection } from './TimeOfDaySelect';
 import { TaskGrid, TaskRowItem } from './TaskList';
 
 export interface TodayQueueViewProps {
@@ -38,12 +39,16 @@ export const TodayQueueView: React.FC<TodayQueueViewProps> = ({
   const queue = getTodayQueue(tasks, reference);
   const recommendations = onBringToToday ? pickTodayRecommendations(tasks, reference) : [];
   const [selection, setSelection] = useState<string>('all');
+  const [timeFilter, setTimeFilter] = useState<TimeSelection>('all');
   const [basis, setBasis] = useState<FocusBasis>('time');
   const [visible, setVisible] = useState<number>(PAGE_SIZE);
 
   const todayTasks = useMemo(
-    () => queue.today.filter((task) => matchesCategory(task, selection)),
-    [queue.today, selection]
+    () =>
+      queue.today.filter(
+        (task) => matchesCategory(task, selection) && matchesTimeOfDay(task, timeFilter)
+      ),
+    [queue.today, selection, timeFilter]
   );
   const earlier = useMemo(
     () => recommendations.filter((task) => matchesCategory(task, selection)).slice(0, 3),
@@ -70,7 +75,7 @@ export const TodayQueueView: React.FC<TodayQueueViewProps> = ({
 
   useEffect(() => {
     setVisible(PAGE_SIZE);
-  }, [todayTasks.length, selection, basis]);
+  }, [todayTasks.length, selection, timeFilter, basis]);
 
   return (
     <div className="mx-auto w-full max-w-[1400px] space-y-5 p-4 sm:p-6 lg:p-8">
@@ -127,6 +132,7 @@ export const TodayQueueView: React.FC<TodayQueueViewProps> = ({
               By priority
             </button>
           </div>
+          <TimeOfDaySelect tasks={queue.today} value={timeFilter} onChange={setTimeFilter} />
           <CategorySelect tasks={queue.today} value={selection} onChange={setSelection} />
         </div>
       </div>

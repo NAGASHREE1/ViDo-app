@@ -9,18 +9,20 @@ export interface TaskGroup {
   tasks: Task[];
 }
 
-type TimeBucket = 'morning' | 'afternoon' | 'evening' | 'anytime';
-
-const TIME_ORDER: TimeBucket[] = ['morning', 'afternoon', 'evening', 'anytime'];
-
-const TIME_LABELS: Record<TimeBucket, string> = {
+export type TimeBucket = 'morning' | 'afternoon' | 'evening' | 'anytime';
+export const TIME_BUCKETS: TimeBucket[] = ['morning', 'afternoon', 'evening', 'anytime'];
+export const TIME_BUCKET_LABELS: Record<TimeBucket, string> = {
   morning: 'Morning',
   afternoon: 'Afternoon',
   evening: 'Evening',
   anytime: 'Anytime',
 };
 
-function timeBucket(task: Task): TimeBucket {
+const TIME_ORDER: TimeBucket[] = ['morning', 'afternoon', 'evening', 'anytime'];
+
+const TIME_LABELS = TIME_BUCKET_LABELS;
+
+export function timeBucketOf(task: Task): TimeBucket {
   if (!task.dueTime) return 'anytime';
   const hours = Number(task.dueTime.split(':')[0]);
   if (!Number.isFinite(hours)) return 'anytime';
@@ -130,7 +132,7 @@ export function groupTasksBy(
 
   if (mode === 'time') {
     return TIME_ORDER.map((bucket) => {
-      const bucketTasks = tasks.filter((task) => timeBucket(task) === bucket).sort(byDueTime);
+      const bucketTasks = tasks.filter((task) => timeBucketOf(task) === bucket).sort(byDueTime);
       return { key: bucket, label: TIME_LABELS[bucket], tasks: bucketTasks };
     }).filter((group) => group.tasks.length > 0);
   }
