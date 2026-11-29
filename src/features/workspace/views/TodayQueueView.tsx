@@ -185,9 +185,13 @@ export const TodayQueueView: React.FC<TodayQueueViewProps> = ({
           <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--canvas)] text-[var(--faint)]">
             <Inbox className="w-5 h-5" />
           </div>
-          <p className="text-sm font-semibold text-[var(--ink)]">Nothing due today</p>
+          <p className="text-sm font-semibold text-[var(--ink)]">
+            {timeFilter !== 'all' || selection !== 'all' ? 'Nothing matches these filters' : 'Nothing due today'}
+          </p>
           <p className="mt-1 text-xs text-[var(--muted)]">
-            No tasks waiting for today. Add one when you are ready.
+            {timeFilter !== 'all' || selection !== 'all'
+              ? 'Try All times or another category to see the rest of the day.'
+              : 'No tasks waiting for today. Add one when you are ready.'}
           </p>
           {onNewTaskClick && (
             <div className="mt-4">

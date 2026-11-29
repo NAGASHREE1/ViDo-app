@@ -83,8 +83,17 @@ describe('chunkCardRows', () => {
     ]);
   });
 
-  it('keeps a short final row', () => {
-    expect(chunkCardRows([1, 2, 3, 4, 5])).toEqual([[1, 2, 3, 4], [5]]);
+  it('never leaves a single card alone at the end', () => {
+    expect(chunkCardRows([1, 2, 3, 4, 5])).toEqual([[1, 2, 3], [4, 5]]);
+    const nineteen = chunkCardRows(Array.from({ length: 19 }, (_, i) => i + 1));
+    expect(nineteen[nineteen.length - 1]).toHaveLength(2);
+    expect(nineteen.flat()).toHaveLength(19);
+  });
+
+  it('keeps a final pair of two cards', () => {
+    const sixteen = chunkCardRows(Array.from({ length: 16 }, (_, i) => i + 1));
+    expect(sixteen[sixteen.length - 1]).toHaveLength(2);
+    expect(sixteen.flat()).toHaveLength(16);
   });
 });
 

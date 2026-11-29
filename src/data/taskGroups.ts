@@ -31,7 +31,11 @@ export function timeBucketOf(task: Task): TimeBucket {
   return 'evening';
 }
 
-/** Splits a list into the 4-3-4-3 card rhythm used by the mosaic board. */
+/**
+ * Splits a list into the 4-3-4-3 card rhythm. A final row of one card is
+ * rebalanced with its neighbour (4+1 becomes 3+2) so nothing is ever left
+ * alone at the end.
+ */
 export function chunkCardRows<T>(items: T[]): T[][] {
   const rows: T[][] = [];
   let index = 0;
@@ -41,6 +45,15 @@ export function chunkCardRows<T>(items: T[]): T[][] {
     index += size;
     size = size === 4 ? 3 : 4;
   }
+
+  const last = rows[rows.length - 1];
+  if (last && last.length === 1 && rows.length > 1) {
+    const previous = rows[rows.length - 2];
+    if (previous.length > 2) {
+      last.unshift(previous.pop() as T);
+    }
+  }
+
   return rows;
 }
 

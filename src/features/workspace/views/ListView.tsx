@@ -106,7 +106,9 @@ export const ListView: React.FC<ListViewProps> = ({
           </div>
           <h3 className="text-sm font-semibold text-[var(--ink)]">No tasks in this view</h3>
           <p className="mx-auto mt-1 max-w-sm text-xs text-[var(--muted)]">
-            All clear. There are no items matching this view and category.
+            All clear. There are no items matching this view
+            {timeFilter !== 'all' ? ', time of day' : ''}
+            {selection !== 'all' ? ' and category' : ''}.
           </p>
           {onNewTaskClick && (
             <div className="mt-4">
