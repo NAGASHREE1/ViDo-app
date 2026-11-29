@@ -407,24 +407,43 @@ export const TaskSections: React.FC<TaskSectionsProps> = ({
   </div>
 );
 
+/** Static classes so Tailwind ships them: a short row starts later and centres. */
+const ROW_START: Record<number, string> = {
+  1: 'lg:col-start-4',
+  2: 'lg:col-start-3',
+  3: 'lg:col-start-2',
+  4: 'lg:col-start-1',
+};
+
 export interface TaskGridProps extends TaskItemCallbacks {
   tasks: Task[];
   now?: Date;
 }
 
 /**
- * A 4-3-4-3 rhythm where every card keeps the four-column width. The
- * three-card row is nudged half a card to the right, so it runs from 1.5 to
- * 3.5 and sits centred under the four-card row.
+ * Every row uses the same four-card track, so cards never change size. A short
+ * row starts later in the track and is therefore centred: 4 cards at 1, 3 at
+ * 2, 2 at 3, 1 at 4 (in half-column steps of an eight-column grid).
  */
-export const CardMosaic: React.FC<TaskGridProps> = ({ tasks, now, ...callbacks }) => (
+export const CardMosaic: React.FC<TaskGridProps> = ({ tasks, now, ...callbacks }) => {
+  const source = tasks;
+  const plan = chunkCardRows(source).map((row) => row.length);
+
+  let cursor = 0;
+  const rows = plan.map((size) => {
+    const slice = source.slice(cursor, cursor + size);
+    cursor += size;
+    return slice;
+  });
+
+  return (
   <div className="mx-auto w-full max-w-[1320px] space-y-3 2xl:max-w-[1440px]">
-    {chunkCardRows(tasks).map((row, rowIndex) => (
+    {rows.map((row, rowIndex) => (
       <div key={row[0]?.id ?? rowIndex} className="grid grid-cols-2 gap-3 lg:grid-cols-8">
         {row.map((task, index) => (
           <div
             key={task.id}
-            className={`lg:col-span-2 ${row.length === 3 && index === 0 ? 'lg:col-start-2' : ''}`}
+            className={`lg:col-span-2 ${index === 0 ? ROW_START[row.length] ?? '' : ''}`}
           >
             <TaskRow
               task={task}
@@ -441,7 +460,8 @@ export const CardMosaic: React.FC<TaskGridProps> = ({ tasks, now, ...callbacks }
       </div>
     ))}
   </div>
-);
+  );
+};
 
 export const TaskGrid = CardMosaic;
 

@@ -1,0 +1,123 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Local demo tasks (not part of the PR)</title>
+<style>
+  body { font-family: ui-sans-serif, system-ui, sans-serif; background: #121815; color: #e9f0ea; padding: 40px; }
+  code { color: #e9a768; }
+</style>
+<p>Adding demo tasks locally, then opening the workspace…</p>
+<script>
+  const pad = (n) => String(n).padStart(2, '0');
+  const day = (offset) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+  const iso = (offset, time = '09:00') => `${day(offset)}T${time}:00.000Z`;
+  const today = day(0);
+
+  const labels = ['Quality Assurance', 'Operations', 'Product Design', 'Data Engineering & AI', 'Finance & Compliance', 'Software Engineering'];
+  const verbs = ['Review', 'Draft', 'Deploy', 'Refactor', 'Analyze', 'Design', 'Audit', 'Optimize'];
+  const objects = ['API Gateway', 'Dashboard UI', 'Billing Pipeline', 'Onboarding Flow', 'Security Patch', 'Audit Report', 'Storage Cluster', 'Auth Service'];
+
+  const make = (i, dueOffset, extra) => ({
+    id: `demo-${Date.now().toString(36)}-${i}`,
+    title: `${verbs[i % verbs.length]} ${objects[(i * 3) % objects.length]} #${100 + i}`,
+    dueDate: day(dueOffset),
+    dueTime: extra.dueTime,
+    deadlineDate: extra.deadlineOffset === undefined ? undefined : day(extra.deadlineOffset),
+    recurrence: extra.recurrence,
+    priority: extra.priority || 'medium',
+    category: 'work',
+    categoryLabel: labels[i % labels.length],
+    state: extra.state || 'active',
+    progress: extra.progress ?? 0,
+    plannedMinutes: extra.plannedMinutes,
+    spentMinutes: extra.spentMinutes,
+    slipReason: extra.slipReason,
+    createdAt: iso(Math.min(dueOffset - 3, -1)),
+    updatedAt: extra.state === 'completed' ? iso(dueOffset, '17:00') : iso(-1),
+    completedAt: extra.state === 'completed' ? iso(dueOffset, '17:00') : undefined,
+    checkpoints: [],
+    subtasks: extra.steps
+      ? extra.steps.map((title, index) => ({ id: `demo-${i}-step-${index}`, title, done: index === 0, createdAt: iso(-1) }))
+      : [],
+  });
+
+  const tasks = [];
+  let i = 0;
+
+  const priorityCycle = ['high', 'medium', 'low', 'medium'];
+
+  // Today: twelve tasks, mixed times, some with steps, one clearly important
+  const todayTimes = ['08:30', '09:15', '10:00', '11:30', '13:00', '14:30', '16:00', '17:30', '19:00', '20:15', null, null];
+  todayTimes.forEach((dueTime, index) => {
+    tasks.push(make(i, 0, {
+      dueTime: dueTime || undefined,
+      priority: index === 0 || index === 6 ? 'high' : priorityCycle[index % 4],
+      progress: (index % 5) * 15,
+      plannedMinutes: 30 + (index % 4) * 30,
+      spentMinutes: index % 3 === 0 ? 25 + index * 5 : undefined,
+      deadlineOffset: index % 6 === 0 ? 2 : undefined,
+      steps: index % 2 === 0 ? ['Collect the details', 'Draft it', 'Send it'] : undefined,
+    }));
+    i += 1;
+  });
+
+  // Upcoming: twenty tasks over the next three weeks
+  for (let n = 1; n <= 20; n += 1) {
+    tasks.push(make(i, n, {
+      priority: priorityCycle[n % 4],
+      deadlineOffset: n % 4 === 0 ? n + 4 : undefined,
+      recurrence: n % 7 === 0 ? 'weekly' : n % 11 === 0 ? 'biweekly' : undefined,
+      dueTime: n % 3 === 0 ? '15:00' : undefined,
+      plannedMinutes: 30 + (n % 5) * 30,
+      steps: n % 5 === 0 ? ['Plan it', 'Do it'] : undefined,
+    }));
+    i += 1;
+  }
+
+  // Past: ten overdue tasks with slip reasons
+  for (let n = 1; n <= 10; n += 1) {
+    tasks.push(make(i, -n, {
+      priority: n % 2 === 0 ? 'high' : 'medium',
+      progress: (n % 4) * 20,
+      slipReason: ['dependency-block', 'scope-expansion', 'technical-roadblock', 'client-feedback', 'resource-reallocation'][n % 5],
+      plannedMinutes: 60,
+      spentMinutes: 30 + n * 5,
+      steps: n % 2 === 0 ? ['First step', 'Second step'] : undefined,
+    }));
+    i += 1;
+  }
+
+  // Completed in the last month
+  for (let n = 1; n <= 12; n += 1) {
+    tasks.push(make(i, -n, {
+      state: 'completed',
+      progress: 100,
+      priority: priorityCycle[n % 4],
+      plannedMinutes: 45,
+      spentMinutes: 30 + n * 5,
+    }));
+    i += 1;
+  }
+
+  // Series without deadlines
+  tasks.push(make(i, 5, { priority: 'high', recurrence: 'yearly' })); i += 1;
+  tasks.push(make(i, 2, { priority: 'medium', recurrence: 'monthly' })); i += 1;
+  tasks.push(make(i, 1, { priority: 'low', recurrence: 'daily' })); i += 1;
+
+  const key = 'vido.tasks.v1';
+  const existing = JSON.parse(localStorage.getItem(key) || '[]');
+  if (new URLSearchParams(location.search).get('clear') === '1') {
+    localStorage.setItem(key, JSON.stringify(existing.filter((task) => !task.id.startsWith('demo-'))));
+    document.body.textContent = 'Demo tasks cleared. Opening the workspace…';
+  } else {
+    const byId = new Map(existing.map((task) => [task.id, task]));
+    tasks.forEach((task) => byId.set(task.id, task));
+    localStorage.setItem(key, JSON.stringify([...byId.values()]));
+    document.body.textContent = `${tasks.length} demo tasks added. Opening the workspace…`;
+  }
+
+  setTimeout(() => location.replace('/app/today'), 700);
+</script>

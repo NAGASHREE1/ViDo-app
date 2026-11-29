@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Task } from '../../../data/taskTypes';
 import { getTodayQueue, pickTodayFocus, pickTodayRecommendations, type FocusBasis } from '../../../data/taskFilters';
-import { groupTasksBy } from '../../../data/taskGroups';
+import { isBuiltInDemoTask } from '../../../data/sampleTasks';
 import { TaskRow } from '../TaskRow';
 import { Button } from '../../../components/ui';
 import { Inbox, Maximize2 } from 'lucide-react';
 import { CategorySelect, matchesCategory } from './CategorySelect';
-import { TaskGrid, TaskItems, TaskRowItem } from './TaskList';
+import { TaskGrid, TaskRowItem } from './TaskList';
 
 export interface TodayQueueViewProps {
   tasks: Task[];
@@ -50,22 +50,15 @@ export const TodayQueueView: React.FC<TodayQueueViewProps> = ({
     [recommendations, selection]
   );
 
-  const focusTask = useMemo(
-    () => pickTodayFocus(todayTasks, reference, basis),
-    [todayTasks, reference, basis]
-  );
+  const focusTask = useMemo(() => {
+    const candidates = todayTasks.filter((task) => !isBuiltInDemoTask(task));
+    return pickTodayFocus(candidates.length > 0 ? candidates : todayTasks, reference, basis);
+  }, [todayTasks, reference, basis]);
   const restTasks = useMemo(
     () => todayTasks.filter((task) => task.id !== focusTask?.id),
     [todayTasks, focusTask]
   );
   const shownTasks = restTasks.slice(0, visible);
-  const groups = useMemo(
-    () =>
-      basis === 'time'
-        ? groupTasksBy(shownTasks, 'time', { now: reference })
-        : [{ key: 'next', label: 'Next up', tasks: shownTasks }],
-    [shownTasks, reference, basis]
-  );
   const nextTask = focusTask ?? queue.all[0] ?? null;
 
   const priorityNote =
@@ -154,29 +147,17 @@ export const TodayQueueView: React.FC<TodayQueueViewProps> = ({
             </div>
           )}
 
-          {shownTasks.length > 0 &&
-            (basis === 'time' ? (
-              <TaskItems
-                tasks={shownTasks}
-                groups={groups}
-                now={reference}
-                onClick={onTaskClick}
-                onToggleComplete={onToggleComplete}
-                onFocus={onFocusTask}
-                onCheckInStart={onCheckInStart}
-                onOpenPath={onOpenPath}
-              />
-            ) : (
-              <TaskGrid
-                tasks={shownTasks}
-                now={reference}
-                onClick={onTaskClick}
-                onToggleComplete={onToggleComplete}
-                onFocus={onFocusTask}
-                onCheckInStart={onCheckInStart}
-                onOpenPath={onOpenPath}
-              />
-            ))}
+          {shownTasks.length > 0 && (
+            <TaskGrid
+              tasks={shownTasks}
+              now={reference}
+              onClick={onTaskClick}
+              onToggleComplete={onToggleComplete}
+              onFocus={onFocusTask}
+              onCheckInStart={onCheckInStart}
+              onOpenPath={onOpenPath}
+            />
+          )}
 
           {restTasks.length > shownTasks.length && (
             <div className="flex flex-col items-center gap-1 pt-1">

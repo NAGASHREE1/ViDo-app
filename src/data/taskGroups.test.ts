@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chunkCardRows, groupTasksBy } from './taskGroups';
+import { chunkCardRows, groupTasksBy, planMosaicRows } from './taskGroups';
 import type { Task } from './taskTypes';
 
 function task(overrides: Partial<Task>): Task {
@@ -85,5 +85,34 @@ describe('chunkCardRows', () => {
 
   it('keeps a short final row', () => {
     expect(chunkCardRows([1, 2, 3, 4, 5])).toEqual([[1, 2, 3, 4], [5]]);
+  });
+});
+
+describe('planMosaicRows', () => {
+  it('covers every card exactly once', () => {
+    for (let total = 1; total <= 40; total += 1) {
+      expect(planMosaicRows(total).reduce((sum, size) => sum + size, 0)).toBe(total);
+    }
+  });
+
+  it('keeps every row between two and four cards', () => {
+    for (let total = 2; total <= 40; total += 1) {
+      planMosaicRows(total).forEach((size) => {
+        expect(size).toBeGreaterThanOrEqual(2);
+        expect(size).toBeLessThanOrEqual(4);
+      });
+    }
+  });
+
+  it('avoids a lonely final card when another rhythm can', () => {
+    [5, 6, 8, 9, 10, 11, 12, 13, 14, 17, 20].forEach((total) => {
+      const rows = planMosaicRows(total);
+      expect(rows[rows.length - 1]).toBeGreaterThan(1);
+    });
+  });
+
+  it('keeps the 4-3 rhythm where it ends cleanly', () => {
+    expect(planMosaicRows(14)).toEqual([4, 3, 4, 3]);
+    expect(planMosaicRows(11)).toEqual([4, 3, 4]);
   });
 });

@@ -42,6 +42,76 @@ export function chunkCardRows<T>(items: T[]): T[][] {
   return rows;
 }
 
+export interface MosaicPlanOptions {
+  maxTracks?: number;
+  minTracks?: number;
+}
+
+/**
+ * Plans an x-y-x-y row rhythm for `total` cards.
+ * "No orphan first" beats density: a lone card is penalised hardest.
+ */
+export function planMosaicRows(
+  total: number,
+  { maxTracks = 4, minTracks = 2 }: MosaicPlanOptions = {}
+): number[] {
+  if (total <= 0) return [];
+  const sizes = [2, 3, 4].filter((size) => size >= minTracks && size <= maxTracks);
+  if (sizes.length < 2 || total <= sizes[sizes.length - 1]) {
+    return [Math.min(total, sizes[sizes.length - 1] ?? total)];
+  }
+
+  /** A full row of either size is fine; only a row shorter than its slot is partial. */
+  const partialPenalty = (last: number, planned: number): number =>
+    last >= planned ? 0 : last === 1 ? 3 : 0.6;
+
+  const simulate = (
+    x: number,
+    y: number
+  ): { rows: number[]; last: number; planned: number } => {
+    const rows: number[] = [];
+    let remaining = total;
+    let size = x;
+    let planned = x;
+    while (remaining > 0) {
+      planned = size;
+      const take = Math.min(size, remaining);
+      rows.push(take);
+      remaining -= take;
+      size = size === x ? y : x;
+    }
+    return { rows, last: rows[rows.length - 1], planned };
+  };
+
+  let best: { rows: number[]; score: number } | null = null;
+
+  for (const x of sizes) {
+    for (const y of sizes) {
+      if (x === y) continue;
+      for (const [first, second] of [
+        [x, y],
+        [y, x],
+      ]) {
+        const { rows, last, planned } = simulate(first, second);
+        const score =
+          rows.length +
+          partialPenalty(last, planned) +
+          0.4 * Math.abs(first - second) +
+          (first < second ? 0.2 : 0);
+        if (!best || score < best.score) best = { rows, score };
+      }
+    }
+  }
+
+  if (best) return best.rows;
+
+  const fallback: number[] = [];
+  for (let remaining = total; remaining > 0; remaining -= 4) {
+    fallback.push(Math.min(4, remaining));
+  }
+  return fallback;
+}
+
 function byDueTime(a: Task, b: Task): number {
   return (a.dueTime ?? '99:99').localeCompare(b.dueTime ?? '99:99') || a.title.localeCompare(b.title);
 }

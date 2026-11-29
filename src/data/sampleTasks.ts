@@ -307,6 +307,13 @@ const TASK_SPECS: TaskSpec[] = [
   },
 ];
 
+/** The built-in demo tasks, used for a first-run workspace. */
+const DEMO_ID_PATTERN = /^task-(today|attention|upcoming|completed-recent|completed-older|archived)-\d+$/;
+
+export function isBuiltInDemoTask(task: { id: string }): boolean {
+  return DEMO_ID_PATTERN.test(task.id);
+}
+
 export function createSeedTasks(reference: Date = new Date()): Task[] {
   const base = startOfDay(reference);
 
