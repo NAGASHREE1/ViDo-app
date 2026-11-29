@@ -90,6 +90,14 @@ describe('chunkCardRows', () => {
     expect(nineteen.flat()).toHaveLength(19);
   });
 
+  it('never ends with a lone card for any count above one', () => {
+    for (let total = 2; total <= 60; total += 1) {
+      const rows = chunkCardRows(Array.from({ length: total }, (_, i) => i + 1));
+      expect(rows[rows.length - 1].length).toBeGreaterThanOrEqual(2);
+      expect(rows.flat()).toHaveLength(total);
+    }
+  });
+
   it('keeps a final pair of two cards', () => {
     const sixteen = chunkCardRows(Array.from({ length: 16 }, (_, i) => i + 1));
     expect(sixteen[sixteen.length - 1]).toHaveLength(2);
