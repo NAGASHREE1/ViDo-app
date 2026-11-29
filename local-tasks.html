@@ -107,6 +107,42 @@
   tasks.push(make(i, 2, { priority: 'medium', recurrence: 'monthly' })); i += 1;
   tasks.push(make(i, 1, { priority: 'low', recurrence: 'daily' })); i += 1;
 
+  // A couple of journal entries and an evening so the Journal page has content.
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const dayKey = (offset) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  };
+  localStorage.setItem('vido.journal.entries.' + dayKey(0), JSON.stringify([
+    { id: 'demo-entry-1', dateKey: dayKey(0), text: 'Wrote before opening email. The morning felt quiet.', createdAt: dayKey(0) + 'T07:10:00.000Z' },
+    { id: 'demo-entry-2', dateKey: dayKey(0), text: 'Two meetings, then the afternoon opened up.', createdAt: dayKey(0) + 'T21:20:00.000Z' },
+  ]));
+  localStorage.setItem('vido.journal.entries.' + dayKey(-1), JSON.stringify([
+    { id: 'demo-entry-3', dateKey: dayKey(-1), text: 'Long day. The review took the whole morning.', createdAt: dayKey(-1) + 'T21:45:00.000Z' },
+  ]));
+  localStorage.setItem('vido.journal.evening.' + dayKey(0), JSON.stringify({
+    dateKey: dayKey(0), mood: 'steady',
+    answers: [{ question: 'What kept the day steady?', answer: 'One thing at a time.' }],
+    movedTaskIds: [], movedTaskTitles: [], heavyTaskIds: [], heavyTaskTitles: [],
+    lightTaskIds: [], lightTaskTitles: [], timeLog: [], note: 'Two meetings and a stand-up.',
+    journey: 'No interruptions after lunch, so the work finally flowed.',
+    analysis: { tags: [{ label: 'meetings', count: 2 }], summary: 'This note mentioned meetings (2).' },
+    answeredAt: new Date().toISOString(),
+  }));
+  localStorage.setItem('vido.journal.evening.' + dayKey(-1), JSON.stringify({
+    dateKey: dayKey(-1), mood: 'stretched',
+    answers: [], movedTaskIds: [], movedTaskTitles: [], heavyTaskIds: [], heavyTaskTitles: [],
+    timeLog: [], note: 'Deadline pressure built up by the evening.',
+    analysis: { tags: [{ label: 'deadline pressure', count: 1 }], summary: 'This note mentioned deadline pressure (1).' },
+    answeredAt: new Date().toISOString(),
+  }));
+
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme === 'light' || theme === 'dark' || theme === 'system') {
+    localStorage.setItem('vido.theme.v1', theme);
+  }
+
   const key = 'vido.tasks.v1';
   const existing = JSON.parse(localStorage.getItem(key) || '[]');
   if (new URLSearchParams(location.search).get('clear') === '1') {

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CircleHelp, Filter, Moon, Search, UserRound, X } from 'lucide-react';
 import { Badge } from '../../components/ui';
 import type { TaskPriority } from '../../data/taskTypes';
@@ -18,6 +19,7 @@ export interface WorkspaceTopBarProps {
   onHelpClick?: () => void;
   onProfileClick?: () => void;
   eveningReview?: { onOpen: () => void };
+  brandAlwaysVisible?: boolean;
 }
 
 export const WorkspaceTopBar: React.FC<WorkspaceTopBarProps> = ({
@@ -34,6 +36,7 @@ export const WorkspaceTopBar: React.FC<WorkspaceTopBarProps> = ({
   onHelpClick,
   onProfileClick,
   eveningReview,
+  brandAlwaysVisible = false,
 }) => {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -48,9 +51,23 @@ export const WorkspaceTopBar: React.FC<WorkspaceTopBarProps> = ({
         }}
       />
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">{title}</h1>
-          {subtitle && <p className="text-xs text-[var(--muted)] truncate">{subtitle}</p>}
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Link
+            to="/app"
+            aria-label="ViDo home"
+            className={`shrink-0 items-center gap-2 ${brandAlwaysVisible ? 'flex' : 'flex md:hidden'}`}
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--dark)] text-xs font-black text-white">
+              V
+            </span>
+            <span className="hidden font-display text-base font-semibold text-[var(--ink)] sm:inline">
+              ViDo
+            </span>
+          </Link>
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">{title}</h1>
+            {subtitle && <p className="text-xs text-[var(--muted)] truncate">{subtitle}</p>}
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

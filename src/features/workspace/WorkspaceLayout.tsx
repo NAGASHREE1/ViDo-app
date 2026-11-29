@@ -478,6 +478,7 @@ export const WorkspaceLayout: React.FC = () => {
         <WorkspaceTopBar
           title={headerInfo.title}
           subtitle={headerInfo.subtitle}
+          brandAlwaysVisible={!sidebarOpen}
           searchQuery={filters.query}
           onSearchChange={(query) => setFilters((current) => ({ ...current, query }))}
           priority={filters.priority}
