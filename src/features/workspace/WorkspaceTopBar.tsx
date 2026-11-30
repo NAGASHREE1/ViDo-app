@@ -51,16 +51,16 @@ export const WorkspaceTopBar: React.FC<WorkspaceTopBarProps> = ({
         }}
       />
       <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-4">
           <Link
             to="/app"
             aria-label="ViDo home"
             className={`shrink-0 items-center gap-2 ${brandAlwaysVisible ? 'flex' : 'flex md:hidden'}`}
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--dark)] text-xs font-black text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--dark)] text-sm font-black text-white">
               V
             </span>
-            <span className="hidden font-display text-base font-semibold text-[var(--ink)] sm:inline">
+            <span className="hidden font-display text-lg font-semibold text-[var(--ink)] sm:inline">
               ViDo
             </span>
           </Link>

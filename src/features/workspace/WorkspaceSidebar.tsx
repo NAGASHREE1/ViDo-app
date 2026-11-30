@@ -109,11 +109,11 @@ export const WorkspaceSidebar: React.FC<WorkspaceSidebarProps> = ({
       <div>
         <div className="mb-4 flex items-center justify-between gap-1">
           <Link to="/app" className="flex items-center gap-2.5 px-2 py-1.5" aria-label="ViDo">
-            <span className="w-8 h-8 rounded-xl bg-[var(--dark)] text-white flex items-center justify-center font-display font-semibold text-base shadow-sm">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--dark)] font-display text-lg font-semibold text-white shadow-sm">
               V
             </span>
             <span>
-              <span className="font-display font-semibold text-lg text-[var(--ink)] block leading-tight">
+              <span className="font-display font-semibold text-xl text-[var(--ink)] block leading-tight">
                 ViDo
               </span>
               <span className="text-[10px] text-[var(--muted)] block">Personal workspace</span>
