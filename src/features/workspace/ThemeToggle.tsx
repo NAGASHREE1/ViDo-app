@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
-import { applyTheme, loadTheme, saveTheme, type ThemeChoice } from '../../lib/themeStore';
+import type { ThemeChoice } from '../../lib/themeStore';
+import { useThemeChoice } from './useThemeChoice';
 
 const OPTIONS: { value: ThemeChoice; label: string; Icon: typeof Sun }[] = [
   { value: 'system', label: 'System', Icon: Monitor },
@@ -9,13 +10,7 @@ const OPTIONS: { value: ThemeChoice; label: string; Icon: typeof Sun }[] = [
 ];
 
 export const ThemeToggle: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
-  const [choice, setChoice] = useState<ThemeChoice>(() => loadTheme());
-
-  const choose = (value: ThemeChoice) => {
-    setChoice(value);
-    saveTheme(value);
-    applyTheme(value);
-  };
+  const [choice, choose] = useThemeChoice();
 
   return (
     <div

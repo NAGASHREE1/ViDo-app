@@ -47,6 +47,33 @@ export function applyTheme(choice: ThemeChoice): void {
   document.documentElement.dataset.theme = resolvedTheme(choice);
 }
 
+type ThemeListener = (choice: ThemeChoice) => void;
+const listeners = new Set<ThemeListener>();
+
+export function subscribeTheme(listener: ThemeListener): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Save, apply and tell every theme control at once. */
+export function setTheme(choice: ThemeChoice): void {
+  saveTheme(choice);
+  applyTheme(choice);
+  listeners.forEach((listener) => listener(choice));
+}
+
+export function nextTheme(choice: ThemeChoice): ThemeChoice {
+  if (choice === 'system') return 'light';
+  if (choice === 'light') return 'dark';
+  return 'system';
+}
+
+export const THEME_NAMES: Record<ThemeChoice, string> = {
+  system: 'System',
+  light: 'Day',
+  dark: 'Night',
+};
+
 /** Keep system following the OS while the choice is "system". */
 export function watchSystemTheme(): () => void {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};

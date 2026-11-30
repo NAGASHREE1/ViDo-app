@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CircleHelp, Filter, Moon, Search, UserRound, X } from 'lucide-react';
+import { ThemeButton } from './ThemeButton';
 import { Badge } from '../../components/ui';
 import type { TaskPriority } from '../../data/taskTypes';
 import type { DeadlineFilter } from '../../data/taskFilters';
@@ -71,6 +72,7 @@ export const WorkspaceTopBar: React.FC<WorkspaceTopBarProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
+          <ThemeButton />
           {onProfileClick && (
             <button
               type="button"
