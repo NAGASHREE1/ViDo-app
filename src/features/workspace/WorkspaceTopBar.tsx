@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { CircleHelp, Filter, Search, UserRound, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CircleHelp, Filter, Moon, Search, UserRound, X } from 'lucide-react';
+import { ThemeButton } from './ThemeButton';
 import { Badge } from '../../components/ui';
 import type { TaskPriority } from '../../data/taskTypes';
 import type { DeadlineFilter } from '../../data/taskFilters';
@@ -17,6 +19,8 @@ export interface WorkspaceTopBarProps {
   onClearFilters?: () => void;
   onHelpClick?: () => void;
   onProfileClick?: () => void;
+  eveningReview?: { onOpen: () => void };
+  brandAlwaysVisible?: boolean;
 }
 
 export const WorkspaceTopBar: React.FC<WorkspaceTopBarProps> = ({
@@ -32,6 +36,8 @@ export const WorkspaceTopBar: React.FC<WorkspaceTopBarProps> = ({
   onClearFilters,
   onHelpClick,
   onProfileClick,
+  eveningReview,
+  brandAlwaysVisible = false,
 }) => {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
@@ -46,12 +52,27 @@ export const WorkspaceTopBar: React.FC<WorkspaceTopBarProps> = ({
         }}
       />
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">{title}</h1>
-          {subtitle && <p className="text-xs text-[var(--muted)] truncate">{subtitle}</p>}
+        <div className="flex min-w-0 items-center gap-4">
+          <Link
+            to="/app"
+            aria-label="ViDo home"
+            className={`shrink-0 items-center gap-2 ${brandAlwaysVisible ? 'flex' : 'flex md:hidden'}`}
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--dark)] text-sm font-black text-white">
+              V
+            </span>
+            <span className="hidden font-display text-lg font-semibold text-[var(--ink)] sm:inline">
+              ViDo
+            </span>
+          </Link>
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight text-[var(--ink)] truncate">{title}</h1>
+            {subtitle && <p className="text-xs text-[var(--muted)] truncate">{subtitle}</p>}
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
+          <ThemeButton />
           {onProfileClick && (
             <button
               type="button"
@@ -60,6 +81,18 @@ export const WorkspaceTopBar: React.FC<WorkspaceTopBarProps> = ({
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--canvas)] hover:text-[var(--ink)] transition-colors cursor-pointer"
             >
               <UserRound className="w-4 h-4" />
+            </button>
+          )}
+          {eveningReview && (
+            <button
+              type="button"
+              onClick={eveningReview.onOpen}
+              aria-label="Open the evening review"
+              title="Evening review"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--muted)] hover:bg-[var(--canvas)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+            >
+              <Moon className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Evening</span>
             </button>
           )}
           {onHelpClick && (

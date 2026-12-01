@@ -70,7 +70,7 @@ describe('TaskRow', () => {
     expect(screen.getByLabelText(new RegExp(`check in ${passed.title}`, 'i'))).toBeInTheDocument();
   });
 
-  it('links a pending task to its path', () => {
+  it('links an open task to its path', () => {
     const passed = { ...task, dueTime: '11:00' };
     const onOpenPath = vi.fn();
     render(
@@ -82,7 +82,7 @@ describe('TaskRow', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /break into steps/i }));
+    fireEvent.click(screen.getByRole('button', { name: /open path|break into steps/i }));
     expect(onOpenPath).toHaveBeenCalledWith(passed.id);
   });
 
@@ -136,17 +136,16 @@ describe('TaskRow', () => {
       />
     );
 
-    fireEvent.click(container.querySelector('[data-testid="doodle-icon"] svg')!);
+    fireEvent.click(container.querySelector('[data-testid="doodle-icon"]')!);
     expect(onCheckInStart).toHaveBeenCalledWith(task);
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('renders the icon and title together for a recognised task', () => {
+  it('renders the image and title together for a recognised task', () => {
     const laundry = { ...task, title: 'Making laundry' };
     const { container } = render(<TaskRow task={laundry} now={reference} onClick={vi.fn()} />);
 
-    expect(container.querySelector('[data-testid="doodle-icon"] svg')).toBeInTheDocument();
-    expect(container.querySelector('img')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-testid="doodle-icon"]')).toBeInTheDocument();
     expect(screen.getByText('Making laundry')).toBeInTheDocument();
   });
 });

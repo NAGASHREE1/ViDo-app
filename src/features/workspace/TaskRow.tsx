@@ -141,7 +141,7 @@ export const TaskRow: React.FC<TaskRowProps> = ({
             </p>
           )}
 
-          {pending && !isCompleted && onOpenPath && (
+          {!isCompleted && onOpenPath && (
             <button
               type="button"
               onClick={(event) => {
@@ -150,7 +150,8 @@ export const TaskRow: React.FC<TaskRowProps> = ({
               }}
               className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[var(--accent)] hover:underline cursor-pointer"
             >
-              Break into steps <ArrowRight className="w-3 h-3" />
+              {task.subtasks && task.subtasks.length > 0 ? 'Open path' : 'Break into steps'}{' '}
+              <ArrowRight className="h-3 w-3" />
             </button>
           )}
 

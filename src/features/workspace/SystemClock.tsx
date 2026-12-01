@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Clock3 } from 'lucide-react';
+import { formatDateKey, toDateKey } from '../../data/taskDates';
 
-export const SystemClock: React.FC = () => {
+export const SystemClock: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -15,11 +16,12 @@ export const SystemClock: React.FC = () => {
     second: '2-digit',
   });
   const weekday = now.toLocaleDateString('en-GB', { weekday: 'long' });
-  const date = now.toLocaleDateString('en-GB', {
+  const longDate = now.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
+  const date = compact ? formatDateKey(toDateKey(now)) : longDate;
 
   return (
     <span
@@ -27,11 +29,25 @@ export const SystemClock: React.FC = () => {
       title={now.toLocaleString('en-GB')}
       className="hidden shrink-0 flex-col items-end text-right lg:flex"
     >
-      <span className="flex w-[148px] flex-col items-center gap-0.5 rounded-xl border border-[var(--accent)]/20 bg-[var(--surface)] px-2 py-3 shadow-xs">
-        <Clock3 className="h-3.5 w-3.5 text-[var(--accent)]" />
-        <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--faint)]">{weekday}</span>
-        <span className="font-display text-[10px] font-semibold leading-tight text-[var(--ink)]">{date}</span>
-        <span className="mt-0.5 font-mono text-base font-extrabold leading-none text-[var(--accent)]">{time}</span>
+      <span
+        className={`flex flex-col items-center gap-0.5 rounded-xl border border-[var(--accent)]/20 bg-[var(--surface)] shadow-xs ${
+          compact ? 'w-[112px] px-2 py-1.5' : 'w-[156px] px-2 py-3.5'
+        }`}
+      >
+        <Clock3 className={compact ? 'h-3 w-3 text-[var(--accent)]' : 'h-4 w-4 text-[var(--accent)]'} />
+        <span className="whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-[var(--faint)]">
+          {weekday}
+        </span>
+        <span
+          className={`whitespace-nowrap font-display font-semibold leading-tight text-[var(--ink)] ${
+            compact ? 'text-[10px]' : 'text-[11px]'
+          }`}
+        >
+          {date}
+        </span>
+        <span className={`mt-0.5 font-mono font-extrabold leading-none text-[var(--accent)] ${compact ? 'text-xs' : 'text-[17px]'}`}>
+          {time}
+        </span>
       </span>
     </span>
   );

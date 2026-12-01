@@ -46,6 +46,25 @@ function normalizeTask(raw: Partial<Task>, reference: Date = new Date()): Task |
     category: raw.category ?? 'personal',
     state,
     progress: state === 'completed' ? 100 : Math.min(progress, 99),
+    plannedMinutes:
+      typeof raw.plannedMinutes === 'number' && raw.plannedMinutes > 0
+        ? Math.round(raw.plannedMinutes)
+        : undefined,
+    spentMinutes:
+      typeof raw.spentMinutes === 'number' && raw.spentMinutes > 0
+        ? Math.round(raw.spentMinutes)
+        : undefined,
+    slipReason:
+      raw.slipReason === 'scope-expansion' ||
+      raw.slipReason === 'client-feedback' ||
+      raw.slipReason === 'technical-roadblock' ||
+      raw.slipReason === 'dependency-block' ||
+      raw.slipReason === 'resource-reallocation' ||
+      raw.slipReason === 'other'
+        ? raw.slipReason
+        : undefined,
+    categoryLabel: typeof raw.categoryLabel === 'string' ? raw.categoryLabel : undefined,
+    source: raw.source && typeof raw.source === 'object' ? raw.source : undefined,
     createdAt: raw.createdAt ?? now,
     updatedAt: raw.updatedAt ?? now,
     completedAt: raw.completedAt,

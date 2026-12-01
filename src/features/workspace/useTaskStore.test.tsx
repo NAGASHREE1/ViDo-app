@@ -142,6 +142,29 @@ describe('useTaskStore recurrence', () => {
     expect(next?.subtasks?.every((subtask) => !subtask.done)).toBe(true);
   });
 
+  it('keeps scheduling when there is no deadline at all', () => {
+    const { result } = renderHook(() => useTaskStore());
+    let taskId = '';
+
+    act(() => {
+      taskId = result.current.addTask({
+        title: 'Wish Asha a happy birthday',
+        dueDate: todayKey,
+        recurrence: 'yearly',
+      }).id;
+    });
+
+    act(() => {
+      result.current.toggleComplete(taskId);
+    });
+
+    const next = result.current.tasks.find(
+      (task) => task.recurrence === 'yearly' && task.state === 'active'
+    );
+    expect(next?.dueDate).toBe(toDateKey(addDays(reference, 365)));
+    expect(next?.deadlineDate).toBeUndefined();
+  });
+
   it('stops when the next occurrence would pass the deadline', () => {
     const { result } = renderHook(() => useTaskStore());
     let taskId = '';
