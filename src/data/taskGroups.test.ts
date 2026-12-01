@@ -64,7 +64,7 @@ describe('groupTasksBy date', () => {
       'date',
       { now, order: 'desc' }
     );
-    expect(groups.map((group) => group.label)).toEqual(['2 Dec 2026', 'Today', '28 Nov 2026']);
+    expect(groups.map((group) => group.label)).toEqual(['02-12-2026', 'Today', '28-11-2026']);
   });
 
   it('labels relative days', () => {
