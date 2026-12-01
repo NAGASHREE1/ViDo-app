@@ -504,9 +504,9 @@ export const WorkspaceLayout: React.FC = () => {
             setSidebarOpen(false);
           }}
         >
-          <div className="relative px-4 pt-5 pb-2 sm:px-6 lg:px-8 xl:pr-36">
+          <div className="relative px-4 pt-5 pb-2 sm:px-6 lg:px-8">
             {QUICK_ADD_ROUTES.includes(location.pathname) && (
-              <div className="mx-auto w-full max-w-lg">
+              <div className="mx-auto w-full max-w-2xl">
                 <QuickAdd
                   onAdd={handleQuickAdd}
                   defaultDate={
